@@ -89,6 +89,11 @@ def test_v1_home_events_and_event_detail() -> None:
     client = TestClient(app)
     headers = auth_headers(client)
 
+    banner_response = client.get("/api/v1/home/banners", headers=headers)
+
+    assert banner_response.status_code == 200
+    assert banner_response.json()["items"][0]["articlePath"] == "/api/v1/articles/banner_weekend"
+
     events_response = client.get("/api/v1/home/events", headers=headers)
 
     assert events_response.status_code == 200
@@ -103,6 +108,11 @@ def test_v1_home_events_and_event_detail() -> None:
 
     assert banner_response.status_code == 200
     assert banner_response.json()["event"]["id"] == "evt_ceramics"
+
+    article_response = client.get("/api/v1/articles/banner_weekend")
+
+    assert article_response.status_code == 200
+    assert "Топ мероприятий мая" in article_response.text
 
 
 def test_v1_together_and_notifications() -> None:

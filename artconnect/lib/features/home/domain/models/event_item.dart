@@ -14,6 +14,10 @@ class EventItem {
     this.description,
     this.priceLabel,
     this.tags = const [],
+    this.isFavorite = false,
+    this.isLookingForCompany = false,
+    this.ticketUrl,
+    this.articlePath,
   });
 
   final String id;
@@ -30,6 +34,10 @@ class EventItem {
   final String? description;
   final String? priceLabel;
   final List<String> tags;
+  final bool isFavorite;
+  final bool isLookingForCompany;
+  final String? ticketUrl;
+  final String? articlePath;
 
   String get heroTag => 'event-image-$id';
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/home_mock_data.dart';
+import '../../domain/models/city_item.dart';
 
 class CityPickerSheet extends StatefulWidget {
   const CityPickerSheet({
@@ -9,8 +9,8 @@ class CityPickerSheet extends StatefulWidget {
     super.key,
   });
 
-  final List<HomeCity> cities;
-  final HomeCity selectedCity;
+  final List<CityItem> cities;
+  final CityItem selectedCity;
 
   @override
   State<CityPickerSheet> createState() => _CityPickerSheetState();
@@ -58,7 +58,7 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
             ),
             const SizedBox(height: 18),
             Text(
-              '\u0412\u044b\u0431\u043e\u0440 \u0433\u043e\u0440\u043e\u0434\u0430',
+              'Выбор города',
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
@@ -72,8 +72,7 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                 });
               },
               decoration: InputDecoration(
-                hintText:
-                    '\u041d\u0430\u0439\u0442\u0438 \u0433\u043e\u0440\u043e\u0434',
+                hintText: 'Найти город',
                 prefixIcon: const Icon(Icons.search_rounded),
                 filled: true,
                 fillColor: Colors.white,
@@ -90,8 +89,7 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Center(
                         child: Text(
-                          '\u041d\u0438\u0447\u0435\u0433\u043e '
-                          '\u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e',
+                          'Ничего не найдено',
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
                                 color: Theme.of(
@@ -108,8 +106,7 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                           const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final city = filteredCities[index];
-                        final isSelected =
-                            city.name == widget.selectedCity.name;
+                        final isSelected = city.id == widget.selectedCity.id;
 
                         return Material(
                           color: Colors.transparent,
@@ -139,14 +136,32 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                               child: Row(
                                 children: [
                                   Expanded(
-                                    child: Text(
-                                      city.name,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w700,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          city.name,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                        if (city.region.isNotEmpty)
+                                          Text(
+                                            city.region,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelMedium
+                                                ?.copyWith(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
                                           ),
+                                      ],
                                     ),
                                   ),
                                   if (isSelected)

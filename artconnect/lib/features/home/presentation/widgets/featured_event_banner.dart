@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/network/api_config.dart';
+import '../../../../core/network/art_connect_api_client.dart';
 import '../../domain/models/event_item.dart';
+import '../pages/article_page.dart';
 import '../pages/event_details_page.dart';
 import 'remote_image.dart';
 
 class FeaturedEventsCarousel extends StatefulWidget {
-  const FeaturedEventsCarousel({required this.events, super.key});
+  const FeaturedEventsCarousel({
+    required this.events,
+    required this.apiClient,
+    super.key,
+  });
 
   final List<EventItem> events;
+  final ArtConnectApiClient apiClient;
 
   @override
   State<FeaturedEventsCarousel> createState() => _FeaturedEventsCarouselState();
@@ -20,7 +28,7 @@ class _FeaturedEventsCarouselState extends State<FeaturedEventsCarousel> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: 0.94);
+    _pageController = PageController();
   }
 
   @override
@@ -30,8 +38,27 @@ class _FeaturedEventsCarouselState extends State<FeaturedEventsCarousel> {
   }
 
   void _openDetails(EventItem event) {
+    if (event.articlePath != null && event.articlePath!.isNotEmpty) {
+      final articleUrl = ApiConfig.baseUrl.isEmpty
+          ? Uri.base.resolve(event.articlePath!).toString()
+          : ApiConfig.uri(event.articlePath!).toString();
+
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ArticlePage(
+            title: event.title,
+            url: articleUrl,
+          ),
+        ),
+      );
+      return;
+    }
+
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => EventDetailsPage(event: event)),
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            EventDetailsPage(event: event, apiClient: widget.apiClient),
+      ),
     );
   }
 
@@ -43,6 +70,7 @@ class _FeaturedEventsCarouselState extends State<FeaturedEventsCarousel> {
           height: 170,
           child: PageView.builder(
             controller: _pageController,
+            padEnds: false,
             itemCount: widget.events.length,
             onPageChanged: (index) {
               setState(() {
@@ -51,16 +79,9 @@ class _FeaturedEventsCarouselState extends State<FeaturedEventsCarousel> {
             },
             itemBuilder: (context, index) {
               final event = widget.events[index];
-              final isActive = index == _currentIndex;
 
-              return AnimatedPadding(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                padding: EdgeInsets.only(
-                  right: index == widget.events.length - 1 ? 0 : 10,
-                  top: isActive ? 0 : 6,
-                  bottom: isActive ? 0 : 6,
-                ),
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _FeaturedEventBanner(
                   event: event,
                   onTap: () => _openDetails(event),
@@ -149,15 +170,18 @@ class _FeaturedEventBanner extends StatelessWidget {
                     children: [
                       Text(
                         event.title,
-                        style: theme.textTheme.headlineSmall?.copyWith(
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleLarge?.copyWith(
                           color: Colors.white,
+                          height: 1.08,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
                         event.subtitle,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: Colors.white.withValues(alpha: 0.88),
@@ -169,12 +193,18 @@ class _FeaturedEventBanner extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           backgroundColor: theme.colorScheme.primary,
                           foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 34),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 12,
+                            horizontal: 14,
+                            vertical: 8,
                           ),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: Text(event.primaryActionLabel),
+                        child: Text(
+                          event.articlePath == null
+                              ? event.primaryActionLabel
+                              : 'Читать статью',
+                        ),
                       ),
                     ],
                   ),

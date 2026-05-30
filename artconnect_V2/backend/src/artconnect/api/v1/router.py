@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from artconnect.api.v1.routes import (
     admin,
+    articles,
     auth,
     catalog,
     events,
@@ -21,6 +22,7 @@ router.include_router(users.router)
 router.include_router(users.public_router)
 router.include_router(catalog.router)
 router.include_router(home.router)
+router.include_router(articles.router)
 router.include_router(events.router)
 router.include_router(together.router)
 router.include_router(notifications.router)

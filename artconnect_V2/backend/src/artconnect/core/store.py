@@ -312,6 +312,7 @@ HOME_BANNERS: list[dict[str, object]] = [
         "subtitle": "Подборка событий, где можно делать руками и знакомиться",
         "imageUrl": "https://images.unsplash.com/photo-1493106641515-6b5631de4bb9"
         "?auto=format&fit=crop&w=1200&q=80",
+        "articlePath": "/api/v1/articles/banner_weekend",
     },
     {
         "id": "banner_markets",
@@ -319,6 +320,7 @@ HOME_BANNERS: list[dict[str, object]] = [
         "subtitle": "Локальные авторы, текстиль, керамика и дерево",
         "imageUrl": "https://images.unsplash.com/photo-1510414696678-2415ad8474aa"
         "?auto=format&fit=crop&w=1200&q=80",
+        "articlePath": "/api/v1/articles/banner_markets",
     },
 ]
 

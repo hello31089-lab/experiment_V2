@@ -38,6 +38,7 @@ class TogetherDashboard {
 class TogetherCandidate {
   const TogetherCandidate({
     required this.id,
+    required this.userId,
     required this.name,
     required this.age,
     required this.city,
@@ -51,6 +52,7 @@ class TogetherCandidate {
   });
 
   final String id;
+  final String userId;
   final String name;
   final int age;
   final String city;
@@ -65,6 +67,7 @@ class TogetherCandidate {
   factory TogetherCandidate.fromJson(Map<String, dynamic> json) {
     return TogetherCandidate(
       id: json['id'] as String? ?? '',
+      userId: json['userId'] as String? ?? '',
       name: json['name'] as String? ?? '',
       age: json['age'] as int? ?? 0,
       city: json['city'] as String? ?? '',

@@ -1,185 +1,240 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/network/art_connect_api_client.dart';
 import '../../domain/models/event_item.dart';
 import '../pages/event_details_page.dart';
 import 'remote_image.dart';
 
 class EventCard extends StatelessWidget {
-  const EventCard({required this.event, super.key});
+  const EventCard({required this.event, required this.apiClient, super.key});
 
   final EventItem event;
+  final ArtConnectApiClient apiClient;
+
+  @override
+  Widget build(BuildContext context) {
+    final metaStats = [
+      if (event.matchText != null && event.matchText!.isNotEmpty)
+        _MetaStat(icon: Icons.person_rounded, text: event.matchText!),
+      if (event.likesText != null && event.likesText!.isNotEmpty)
+        _MetaStat(icon: Icons.groups_2_rounded, text: event.likesText!),
+      if (event.isFavorite)
+        const _MetaStat(icon: Icons.favorite_rounded, text: 'В избранном'),
+    ];
+
+    void openDetails() {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => EventDetailsPage(event: event, apiClient: apiClient),
+        ),
+      );
+    }
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 18,
+            offset: Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0xFFF0F0F3)),
+        ),
+        child: InkWell(
+          onTap: openDetails,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: _EventCardContent(
+              event: event,
+              metaStats: metaStats,
+              onOpenDetails: openDetails,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EventCardContent extends StatelessWidget {
+  const _EventCardContent({
+    required this.event,
+    required this.metaStats,
+    required this.onOpenDetails,
+  });
+
+  final EventItem event;
+  final List<_MetaStat> metaStats;
+  final VoidCallback onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    void openDetails() {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => EventDetailsPage(event: event)),
-      );
-    }
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: openDetails,
-        child: Ink(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFF0F0F3)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x14000000),
-                blurRadius: 18,
-                offset: Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Hero(
-                    tag: event.heroTag,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: SizedBox(
-                        width: 84,
-                        height: 104,
-                        child: RemoteImage(imageUrl: event.imageUrl),
-                      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Hero(
+                  tag: event.heroTag,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: SizedBox(
+                      width: 84,
+                      height: 104,
+                      child: RemoteImage(imageUrl: event.imageUrl),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          event.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            height: 1.2,
-                          ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        event.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          event.subtitle,
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        event.subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_month_rounded,
+                            size: 15,
+                            color: colorScheme.primary,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              event.schedule,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 16,
                             color: colorScheme.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
                           ),
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.calendar_month_rounded,
-                              size: 15,
-                              color: colorScheme.primary,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                event.schedule,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              event.location,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.location_on_outlined,
-                              size: 16,
-                              color: colorScheme.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            constraints.hasBoundedHeight
+                ? const Spacer()
+                : const SizedBox(height: 12),
+            if (metaStats.isNotEmpty) ...[
+              SizedBox(
+                height: 22,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: Row(
+                      children: [
+                        for (var index = 0; index < metaStats.length; index++)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              right: index == metaStats.length - 1 ? 0 : 12,
                             ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                event.location,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                            child: metaStats[index],
+                          ),
                       ],
                     ),
                   ),
-                ],
+                ),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  _MetaStat(
-                    icon: Icons.person_rounded,
-                    text: event.matchText ?? '',
-                  ),
-                  const SizedBox(width: 14),
-                  _MetaStat(
-                    icon: Icons.groups_2_rounded,
-                    text: event.likesText ?? '',
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.favorite_rounded,
-                    size: 14,
-                    color: colorScheme.primary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '\u0421\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: openDetails,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: colorScheme.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                      ),
-                      child: Text(event.primaryActionLabel),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: openDetails,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: colorScheme.onSurface,
-                        side: BorderSide(color: colorScheme.outlineVariant),
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                      ),
-                      child: Text(event.secondaryActionLabel),
-                    ),
-                  ),
-                ],
-              ),
             ],
-          ),
-        ),
-      ),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: onOpenDetails,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                    ),
+                    child: Text(
+                      event.primaryActionLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onOpenDetails,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colorScheme.onSurface,
+                      side: BorderSide(color: colorScheme.outlineVariant),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                    ),
+                    child: Text(
+                      event.secondaryActionLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

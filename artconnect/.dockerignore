@@ -1,0 +1,13 @@
+.dart_tool
+.git
+.idea
+.metadata
+android/.gradle
+build
+ios
+linux
+macos
+test
+web/.dart_tool
+windows
+*.iml
