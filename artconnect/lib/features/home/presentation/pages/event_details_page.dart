@@ -9,12 +9,14 @@ import '../widgets/remote_image.dart';
 
 class EventDetailsPage extends StatefulWidget {
   const EventDetailsPage({
-    required this.event,
+    this.event,
+    this.eventId,
     required this.apiClient,
     super.key,
-  });
+  }) : assert(event != null || eventId != null);
 
-  final EventItem event;
+  final EventItem? event;
+  final String? eventId;
   final ArtConnectApiClient apiClient;
 
   @override
@@ -22,19 +24,31 @@ class EventDetailsPage extends StatefulWidget {
 }
 
 class _EventDetailsPageState extends State<EventDetailsPage> {
-  late EventItem _event;
+  EventItem? _event;
   bool _busy = false;
+  bool _loadingEvent = false;
+  String? _loadError;
 
   @override
   void initState() {
     super.initState();
     _event = widget.event;
-    _loadDetails();
+    if (widget.event == null) {
+      _loadingEvent = true;
+      _loadEventById(widget.eventId!);
+    } else {
+      _loadDetails();
+    }
   }
 
   Future<void> _loadDetails() async {
+    final event = _event;
+    if (event == null) {
+      return;
+    }
+
     try {
-      final details = await widget.apiClient.fetchEventDetail(_event.id);
+      final details = await widget.apiClient.fetchEventDetail(event.id);
       if (mounted) {
         setState(() {
           _event = details;
@@ -45,20 +59,42 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
     }
   }
 
+  Future<void> _loadEventById(String eventId) async {
+    try {
+      final details = await widget.apiClient.fetchEventDetail(eventId);
+      if (mounted) {
+        setState(() {
+          _event = details;
+          _loadingEvent = false;
+          _loadError = null;
+        });
+      }
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _loadingEvent = false;
+          _loadError = error.message;
+        });
+      }
+    }
+  }
+
   Future<void> _toggleFavorite() async {
     await _runAction(() async {
+      final event = _event!;
       _event = await widget.apiClient.setFavorite(
-        _event.id,
-        isFavorite: !_event.isFavorite,
+        event.id,
+        isFavorite: !event.isFavorite,
       );
     });
   }
 
   Future<void> _toggleCompanySearch() async {
     await _runAction(() async {
+      final event = _event!;
       _event = await widget.apiClient.setCompanySearch(
-        _event.id,
-        isLookingForCompany: !_event.isLookingForCompany,
+        event.id,
+        isLookingForCompany: !event.isLookingForCompany,
       );
     });
   }
@@ -87,9 +123,57 @@ class _EventDetailsPageState extends State<EventDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loadingEvent && _event == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_loadError != null && _event == null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Не удалось загрузить мероприятие',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _loadError!,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: widget.eventId == null
+                        ? null
+                        : () {
+                            setState(() {
+                              _loadingEvent = true;
+                              _loadError = null;
+                            });
+                            _loadEventById(widget.eventId!);
+                          },
+                    child: const Text('Повторить'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final event = _event;
+    final event = _event!;
     final facts = [
       if (event.matchText != null && event.matchText!.isNotEmpty)
         _FactColumn(value: event.matchText!, label: 'Идут'),

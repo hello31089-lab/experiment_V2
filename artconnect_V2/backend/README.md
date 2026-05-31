@@ -42,6 +42,10 @@ docker compose up -d db minio
 DATABASE_URL=postgresql+psycopg://artconnect:artconnect@localhost:5432/artconnect uv run alembic upgrade head
 ```
 
+If you want article cards to open the Flutter web app directly, set
+`ARTCONNECT_WEB_BASE_URL` to the frontend address, for example
+`http://127.0.0.1:3000`.
+
 ## Local Run
 
 ```bash

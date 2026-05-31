@@ -44,6 +44,21 @@ void main() {
     expect(find.text('Test Candidate, 27'), findsOneWidget);
     expect(find.text('Интересно'), findsOneWidget);
   });
+
+  testWidgets('Initial event route opens details page', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const ArtConnectApp(
+        apiClient: apiClient,
+        skipAuth: true,
+        initialEventId: 'evt_test',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Балет'), findsOneWidget);
+  });
 }
 
 class _TestApiClient implements ArtConnectApiClient {

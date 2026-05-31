@@ -3,6 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
+from artconnect.core.env import load_local_env_file
+
+load_local_env_file()
+
 from artconnect.admin import create_admin
 from artconnect.api.v1.router import router as api_router
 from artconnect.core.exceptions import JsonApiException

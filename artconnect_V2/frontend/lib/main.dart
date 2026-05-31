@@ -6,5 +6,9 @@ import 'app/app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('ru');
-  runApp(const ArtConnectApp());
+  runApp(
+    ArtConnectApp(
+      initialEventId: Uri.base.queryParameters['event'],
+    ),
+  );
 }

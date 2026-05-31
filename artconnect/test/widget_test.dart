@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:artconnect/app/app.dart';
@@ -43,6 +44,21 @@ void main() {
 
     expect(find.text('Test Candidate, 27'), findsOneWidget);
     expect(find.text('Интересно'), findsOneWidget);
+  });
+
+  testWidgets('Event route opens event details by id', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const ArtConnectApp(apiClient: apiClient, skipAuth: true),
+    );
+    await tester.pumpAndSettle();
+
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.pushNamed('/event/evt_test');
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Балет'), findsOneWidget);
   });
 }
 

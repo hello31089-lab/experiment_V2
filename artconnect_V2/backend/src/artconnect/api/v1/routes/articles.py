@@ -1,3 +1,4 @@
+import os
 from html import escape
 
 from fastapi import APIRouter, HTTPException
@@ -6,6 +7,7 @@ from fastapi.responses import HTMLResponse
 from artconnect.api.v1.helpers import find_event
 
 router = APIRouter(prefix="/api/v1/articles", tags=["articles"])
+WEB_BASE_URL = os.getenv("ARTCONNECT_WEB_BASE_URL", "").strip()
 
 
 ARTICLE_DEFINITIONS: dict[str, dict[str, object]] = {
@@ -217,9 +219,13 @@ async def get_article_page(article_id: str) -> HTMLResponse:
         background: linear-gradient(135deg, #b96f4f, #efd4bf);
       }}
       .button {{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         border: 1.5px solid #2a3550;
         color: #2a3550;
         background: transparent;
+        text-decoration: none;
         border-radius: 999px;
         padding: 12px 18px;
         font-weight: 700;
@@ -271,6 +277,7 @@ def _render_event_card(event_id: str, index: int) -> str:
     if event is None:
         return ""
 
+    event_url = _event_url(event_id)
     image_url = escape(str(event.get("imageUrl", "")))
     title = escape(str(event.get("title", "")))
     category = escape(str(event.get("category", {}).get("name", "Событие")))
@@ -300,6 +307,7 @@ def _render_event_card(event_id: str, index: int) -> str:
             <div class="detail"><span class="icon">👥</span><span>{index * 16 + 16} интересуются</span></div>
           </div>
           <div class="price">{price_label}</div>
+          <a class="button" href="{escape(event_url, quote=True)}" target="_top" rel="noopener noreferrer">Открыть мероприятие</a>
           <div class="foot">
             <div class="avatars">
               <div class="avatar-stack" aria-hidden="true">
@@ -315,3 +323,10 @@ def _render_event_card(event_id: str, index: int) -> str:
         </div>
       </article>
     """
+
+
+def _event_url(event_id: str) -> str:
+    path = f"/?event={event_id}"
+    if WEB_BASE_URL:
+        return f"{WEB_BASE_URL.rstrip('/')}{path}"
+    return path
