@@ -42,6 +42,7 @@ dependencies:
   url_launcher: ^6.3.1
   file_selector: ^1.1.0
   http_parser: ^4.1.2
+  flutter_svg: ^2.0.10
   webview_flutter: ^4.13.0
 
 dev_dependencies:
@@ -76,6 +77,9 @@ flutter:
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  assets:
+    - assets/
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
