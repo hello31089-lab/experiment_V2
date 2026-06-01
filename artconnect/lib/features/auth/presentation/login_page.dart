@@ -478,10 +478,8 @@ class _AuthWelcomePage extends StatelessWidget {
                       children: [
                         header,
                         const SizedBox(height: 14),
-                        SizedBox(
-                          height: 460,
-                          child: _WelcomeIllustration(colorScheme: colorScheme),
-                        ),
+                        // Изменено: Убрана фиксированная высота для адаптивности на мобильных устройствах
+                        _WelcomeIllustration(colorScheme: colorScheme),
                         const SizedBox(height: 18),
                         miniCards,
                         const SizedBox(height: 18),
@@ -657,7 +655,9 @@ class _AuthCredentialsPage extends StatelessWidget {
                               prefixIcon: Icons.email_outlined,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
-                              autofillHints: const [AutofillHints.email],
+                              autofillHints: const [
+                                AutofillHints.email,
+                              ],
                               validator: (value) {
                                 final email = (value ?? '').trim();
                                 if (email.isEmpty) {
