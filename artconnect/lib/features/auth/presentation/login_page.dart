@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'dart:math' as math;
+import 'dart:convert';
 
 import '../../../core/layout/adaptive_page.dart';
 import '../../../core/network/api_exception.dart';
@@ -273,96 +275,272 @@ class _AuthWelcomePage extends StatelessWidget {
 
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(color: Colors.white),
+        decoration: const BoxDecoration(color: Colors.white),
         child: SafeArea(
           child: AdaptivePage(
-            maxWidth: 920,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 8),
-                  Text(
-                    'ArtConnect',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontSize: 44,
-                      fontWeight: FontWeight.w500,
-                      height: 1.0,
-                      color: const Color(0xFFE31818),
-                      fontFamily: 'Georgia',
-                      letterSpacing: -0.4,
+            maxWidth: 1200,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 920;
+
+                final header = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 8),
+                    Text(
+                      'ArtConnect',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontSize: 48,
+                        fontWeight: FontWeight.w700,
+                        height: 1.0,
+                        color: const Color(0xFFE31818),
+                        fontFamily: 'Georgia',
+                        letterSpacing: -0.6,
+                      ),
+                      textAlign: isWide ? TextAlign.left : TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Культурные события.\nОсмысленные знакомства.',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.35,
-                      fontWeight: FontWeight.w500,
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: isWide
+                          ? MainAxisAlignment.start
+                          : MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 2,
+                          color: colorScheme.primary.withAlpha(
+                            (0.08 * 255).round(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Transform.rotate(
+                          angle: math.pi / 4,
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE31818),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 48,
+                          height: 2,
+                          color: colorScheme.primary.withAlpha(
+                            (0.08 * 255).round(),
+                          ),
+                        ),
+                      ],
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  _WelcomeIllustration(colorScheme: colorScheme),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: const [
+                    const SizedBox(height: 12),
+                    Text(
+                      'Культурные события.\nОсмысленные знакомства.',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: const Color(0xFF243B61),
+                        height: 1.35,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      textAlign: isWide ? TextAlign.left : TextAlign.center,
+                    ),
+                  ],
+                );
+
+                final actions = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _SecondaryActionButton(
+                      label: 'У меня есть аккаунт',
+                      onPressed: onLogin,
+                      borderColor: const Color(0xFF243B61),
+                      textColor: const Color(0xFF243B61),
+                    ),
+                    const SizedBox(height: 12),
+                    _PrimaryActionButton(
+                      label: 'Регистрация',
+                      onPressed: onRegister,
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFB41A1A), Color(0xFF8A0E0E)],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        children: [
+                          const TextSpan(text: 'Продолжая, вы соглашаетесь с '),
+                          TextSpan(
+                            text: 'Условиями',
+                            style: TextStyle(
+                              color: const Color(0xFFE31818),
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                          const TextSpan(text: ' и '),
+                          TextSpan(
+                            text: 'Политикой конфиденциальности',
+                            style: TextStyle(
+                              color: const Color(0xFFE31818),
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                          const TextSpan(text: '.'),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+
+                final miniCards = Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.account_balance_outlined,
+                            size: 28,
+                            color: colorScheme.primary,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Открывайте\nкультуру',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF243B61),
+                              height: 1.2,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const _VerticalDivider(),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.groups_outlined,
+                            size: 28,
+                            color: colorScheme.primary,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Находите\nединомышленников',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF243B61),
+                              height: 1.2,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const _VerticalDivider(),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.confirmation_num_outlined,
+                            size: 28,
+                            color: colorScheme.primary,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Посещайте\nмероприятия',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF243B61),
+                              height: 1.2,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+
+                if (!isWide) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        header,
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          height: 460,
+                          child: _WelcomeIllustration(colorScheme: colorScheme),
+                        ),
+                        const SizedBox(height: 18),
+                        miniCards,
+                        const SizedBox(height: 18),
+                        actions,
+                      ],
+                    ),
+                  );
+                }
+
+                // Wide / desktop layout: use the full available height and
+                // place actions at the bottom so the page doesn't scroll.
+                return SizedBox(
+                  height: constraints.maxHeight,
+                  child: Column(
+                    children: [
                       Expanded(
-                        child: Center(
-                          child: _MiniSceneCard(
-                            icon: Icons.account_balance_outlined,
-                            label: 'Открывайте\nкультуру',
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 24),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                flex: 6,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [header],
+                                ),
+                              ),
+                              const SizedBox(width: 32),
+                              Expanded(
+                                flex: 5,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      height: 420,
+                                      child: _WelcomeIllustration(
+                                        colorScheme: colorScheme,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 20),
+                                    miniCards,
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      _VerticalDivider(),
-                      Expanded(
-                        child: Center(
-                          child: _MiniSceneCard(
-                            icon: Icons.groups_outlined,
-                            label: 'Находите\nединомышленников',
-                          ),
-                        ),
-                      ),
-                      _VerticalDivider(),
-                      Expanded(
-                        child: Center(
-                          child: _MiniSceneCard(
-                            icon: Icons.confirmation_num_outlined,
-                            label: 'Посещайте\nмероприятия',
-                          ),
-                        ),
+                      Padding(
+                        padding:
+                            const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 20.0),
+                        child: actions,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 28),
-                  _SecondaryActionButton(
-                    label: 'У меня есть аккаунт',
-                    onPressed: onLogin,
-                    borderColor: const Color(0xFFE31818),
-                    textColor: const Color(0xFFE31818),
-                  ),
-                  const SizedBox(height: 12),
-                  _PrimaryActionButton(
-                    label: 'Регистрация',
-                    onPressed: onRegister,
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFFF2D2D), Color(0xFFDD0E19)],
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  Text(
-                    'Продолжая, вы соглашаетесь с Условиями и Политикой конфиденциальности.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ),
@@ -430,259 +608,311 @@ class _AuthCredentialsPage extends StatelessWidget {
         ),
         child: SafeArea(
           child: AdaptivePage(
-            maxWidth: 560,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: onBack,
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded),
+            maxWidth: 1000,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 900;
+                final pageHeight = MediaQuery.of(context).size.height - 28;
+
+                final formCard = Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: colorScheme.outlineVariant),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x12000000),
+                        blurRadius: 24,
+                        offset: Offset(0, 12),
                       ),
-                      const Spacer(),
-                      _StepChip(label: isRegister ? 'Регистрация' : 'Вход'),
-                      const Spacer(flex: 2),
-                      const SizedBox(width: 48),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  _BrandHeader(
-                    title: 'ArtConnect',
-                    subtitle: isRegister
-                        ? 'Создайте аккаунт и получите персональную ленту.'
-                        : 'Войдите, чтобы продолжить подборки и события.',
-                  ),
-                  const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerLowest,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: colorScheme.outlineVariant),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x12000000),
-                          blurRadius: 24,
-                          offset: Offset(0, 12),
-                        ),
-                      ],
-                    ),
-                    child: Form(
-                      key: formKey,
-                      child: AutofillGroup(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (isRegister) ...[
-                              _AuthTextField(
-                                controller: nameController,
-                                label: 'Имя',
-                                hintText: 'Введите ваше имя',
-                                prefixIcon: Icons.person_outline,
-                                textInputAction: TextInputAction.next,
-                                autofillHints: const [AutofillHints.name],
-                                validator: (value) {
-                                  if ((value ?? '').trim().isEmpty) {
-                                    return 'Введите имя';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 12),
-                              _AuthTextField(
-                                controller: emailController,
-                                label: 'Email',
-                                hintText: 'Введите email',
-                                prefixIcon: Icons.email_outlined,
-                                keyboardType: TextInputType.emailAddress,
-                                textInputAction: TextInputAction.next,
-                                autofillHints: const [AutofillHints.email],
-                                validator: (value) {
-                                  final email = (value ?? '').trim();
-                                  if (email.isEmpty) {
-                                    return 'Введите email';
-                                  }
-                                  if (!email.contains('@')) {
-                                    return 'Проверьте email';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 12),
-                              _AuthTextField(
-                                controller: phoneController,
-                                label: 'Телефон',
-                                hintText: 'Введите телефон',
-                                prefixIcon: Icons.phone_outlined,
-                                keyboardType: TextInputType.phone,
-                                textInputAction: TextInputAction.next,
-                                autofillHints: const [
-                                  AutofillHints.telephoneNumber,
-                                ],
-                                validator: (value) {
-                                  final phone = (value ?? '').trim();
-                                  if (phone.isEmpty) {
-                                    return null;
-                                  }
-                                  if (phone.length < 7) {
-                                    return 'Проверьте номер телефона';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 12),
-                            ] else ...[
-                              _AuthTextField(
-                                controller: emailController,
-                                label: 'Email',
-                                hintText: 'Введите email',
-                                prefixIcon: Icons.email_outlined,
-                                keyboardType: TextInputType.emailAddress,
-                                textInputAction: TextInputAction.next,
-                                autofillHints: const [
-                                  AutofillHints.username,
-                                  AutofillHints.email,
-                                ],
-                                validator: (value) {
-                                  final email = (value ?? '').trim();
-                                  if (email.isEmpty) {
-                                    return 'Введите email';
-                                  }
-                                  if (!email.contains('@')) {
-                                    return 'Проверьте email';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 12),
-                            ],
+                  child: Form(
+                    key: formKey,
+                    child: AutofillGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (isRegister) ...[
                             _AuthTextField(
-                              controller: passwordController,
-                              label: 'Пароль',
-                              hintText: isRegister
-                                  ? 'Придумайте пароль'
-                                  : 'Введите пароль',
-                              prefixIcon: Icons.lock_outline,
-                              obscureText: obscurePassword,
-                              textInputAction: isRegister
-                                  ? TextInputAction.next
-                                  : TextInputAction.done,
-                              autofillHints: isRegister
-                                  ? const [AutofillHints.newPassword]
-                                  : const [AutofillHints.password],
-                              onSubmitted: isRegister ? null : onSubmit,
+                              controller: nameController,
+                              label: 'Имя',
+                              hintText: 'Введите ваше имя',
+                              prefixIcon: Icons.person_outline,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.name],
+                              validator: (value) {
+                                if ((value ?? '').trim().isEmpty) {
+                                  return 'Введите имя';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            _AuthTextField(
+                              controller: emailController,
+                              label: 'Email',
+                              hintText: 'Введите email',
+                              prefixIcon: Icons.email_outlined,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.email],
+                              validator: (value) {
+                                final email = (value ?? '').trim();
+                                if (email.isEmpty) {
+                                  return 'Введите email';
+                                }
+                                if (!email.contains('@')) {
+                                  return 'Проверьте email';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            _AuthTextField(
+                              controller: phoneController,
+                              label: 'Телефон',
+                              hintText: 'Введите телефон',
+                              prefixIcon: Icons.phone_outlined,
+                              keyboardType: TextInputType.phone,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [
+                                AutofillHints.telephoneNumber,
+                              ],
+                              validator: (value) {
+                                final phone = (value ?? '').trim();
+                                if (phone.isEmpty) {
+                                  return null;
+                                }
+                                if (phone.length < 7) {
+                                  return 'Проверьте номер телефона';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                          ] else ...[
+                            _AuthTextField(
+                              controller: emailController,
+                              label: 'Email',
+                              hintText: 'Введите email',
+                              prefixIcon: Icons.email_outlined,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [
+                                AutofillHints.username,
+                                AutofillHints.email,
+                              ],
+                              validator: (value) {
+                                final email = (value ?? '').trim();
+                                if (email.isEmpty) {
+                                  return 'Введите email';
+                                }
+                                if (!email.contains('@')) {
+                                  return 'Проверьте email';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          _AuthTextField(
+                            controller: passwordController,
+                            label: 'Пароль',
+                            hintText: isRegister
+                                ? 'Придумайте пароль'
+                                : 'Введите пароль',
+                            prefixIcon: Icons.lock_outline,
+                            obscureText: obscurePassword,
+                            textInputAction: isRegister
+                                ? TextInputAction.next
+                                : TextInputAction.done,
+                            autofillHints: isRegister
+                                ? const [AutofillHints.newPassword]
+                                : const [AutofillHints.password],
+                            onSubmitted: isRegister ? null : onSubmit,
+                            suffix: IconButton(
+                              onPressed: onTogglePasswordVisibility,
+                              icon: Icon(
+                                obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
+                            validator: (value) {
+                              if ((value ?? '').length < 8) {
+                                return 'Минимум 8 символов';
+                              }
+                              return null;
+                            },
+                          ),
+                          if (isRegister) ...[
+                            const SizedBox(height: 12),
+                            _AuthTextField(
+                              controller: confirmPasswordController,
+                              label: 'Повторите пароль',
+                              hintText: 'Повторите пароль',
+                              prefixIcon: Icons.lock_reset_outlined,
+                              obscureText: obscureConfirmPassword,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.newPassword],
+                              onSubmitted: onSubmit,
                               suffix: IconButton(
-                                onPressed: onTogglePasswordVisibility,
+                                onPressed: onToggleConfirmPasswordVisibility,
                                 icon: Icon(
-                                  obscurePassword
+                                  obscureConfirmPassword
                                       ? Icons.visibility_outlined
                                       : Icons.visibility_off_outlined,
                                 ),
                               ),
                               validator: (value) {
-                                if ((value ?? '').length < 8) {
-                                  return 'Минимум 8 символов';
+                                if (value != passwordController.text) {
+                                  return 'Пароли не совпадают';
                                 }
                                 return null;
                               },
                             ),
-                            if (isRegister) ...[
-                              const SizedBox(height: 12),
-                              _AuthTextField(
-                                controller: confirmPasswordController,
-                                label: 'Повторите пароль',
-                                hintText: 'Повторите пароль',
-                                prefixIcon: Icons.lock_reset_outlined,
-                                obscureText: obscureConfirmPassword,
-                                textInputAction: TextInputAction.done,
-                                autofillHints: const [
-                                  AutofillHints.newPassword,
-                                ],
-                                onSubmitted: onSubmit,
-                                suffix: IconButton(
-                                  onPressed: onToggleConfirmPasswordVisibility,
-                                  icon: Icon(
-                                    obscureConfirmPassword
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                  ),
-                                ),
-                                validator: (value) {
-                                  if (value != passwordController.text) {
-                                    return 'Пароли не совпадают';
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ],
-                            const SizedBox(height: 16),
-                            FilledButton(
-                              onPressed: submitting ? null : onSubmit,
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size.fromHeight(52),
-                              ),
-                              child: submitting
-                                  ? const SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Text(
-                                      isRegister ? 'Создать аккаунт' : 'Войти',
-                                    ),
+                          ],
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: submitting ? null : onSubmit,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(52),
                             ),
-                            if (isRegister) ...[
-                              const SizedBox(height: 12),
-                              Text(
-                                'Продолжая, вы соглашаетесь с условиями сервиса и политикой конфиденциальности.',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                                textAlign: TextAlign.center,
+                            child: submitting
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(
+                                    isRegister ? 'Создать аккаунт' : 'Войти',
+                                  ),
+                          ),
+                          if (isRegister) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              'Продолжая, вы соглашаетесь с условиями сервиса и политикой конфиденциальности.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
                               ),
-                            ] else ...[
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: () {},
-                                  child: const Text('Забыли пароль?'),
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: submitting
-                                  ? null
-                                  : isRegister
-                                  ? onSwitchToLogin
-                                  : onSwitchToRegister,
-                              child: Text(
-                                isRegister
-                                    ? 'Уже есть аккаунт? Войти'
-                                    : 'Нет аккаунта? Регистрация',
+                              textAlign: TextAlign.center,
+                            ),
+                          ] else ...[
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: () {},
+                                child: const Text('Забыли пароль?'),
                               ),
                             ),
                           ],
-                        ),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: submitting
+                                ? null
+                                : isRegister
+                                ? onSwitchToLogin
+                                : onSwitchToRegister,
+                            child: Text(
+                              isRegister
+                                  ? 'Уже есть аккаунт? Войти'
+                                  : 'Нет аккаунта? Регистрация',
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  _MiniInfoCard(
-                    title: 'Почему это удобно',
-                    items: const [
-                      'Подборки по вашим интересам',
-                      'Мероприятия рядом и по цене',
-                      'Можно искать компанию для похода',
-                    ],
+                );
+
+                final content = Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        IconButton(
+                          onPressed: onBack,
+                          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                        ),
+                        const Spacer(),
+                        _StepChip(label: isRegister ? 'Регистрация' : 'Вход'),
+                        const Spacer(flex: 2),
+                        const SizedBox(width: 48),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    _BrandHeader(
+                      title: 'ArtConnect',
+                      subtitle: isRegister
+                          ? 'Создайте аккаунт и получите персональную ленту.'
+                          : 'Войдите, чтобы продолжить подборки и события.',
+                    ),
+                    const SizedBox(height: 18),
+                    formCard,
+                  ],
+                );
+
+                if (!isWide) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        content,
+                        const SizedBox(height: 16),
+                        _MiniInfoCard(
+                          title: 'Почему это удобно',
+                          items: const [
+                            'Подборки по вашим интересам',
+                            'Мероприятия рядом и по цене',
+                            'Можно искать компанию для похода',
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return SizedBox(
+                  height: pageHeight,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 7,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [content],
+                          ),
+                        ),
+                        const SizedBox(width: 28),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 360),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _MiniInfoCard(
+                                title: 'Почему это удобно',
+                                items: const [
+                                  'Подборки по вашим интересам',
+                                  'Мероприятия рядом и по цене',
+                                  'Можно искать компанию для похода',
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ),
@@ -1037,6 +1267,40 @@ class _WelcomeIllustration extends StatelessWidget {
 
   final ColorScheme colorScheme;
 
+  Future<Uint8List?> _extractEmbeddedImage() async {
+    try {
+      final svgText = await rootBundle.loadString('assets/main_illustration.svg');
+      const pngPattern = 'data:image/png;base64,';
+      const jpegPattern = 'data:image/jpeg;base64,';
+
+      int idx = svgText.indexOf(pngPattern);
+      String? b64;
+      if (idx != -1) {
+        final start = idx + pngPattern.length;
+        int end = svgText.indexOf('"', start);
+        if (end == -1) end = svgText.indexOf("'", start);
+        if (end == -1) end = svgText.length;
+        b64 = svgText.substring(start, end);
+      } else {
+        idx = svgText.indexOf(jpegPattern);
+        if (idx != -1) {
+          final start = idx + jpegPattern.length;
+          int end = svgText.indexOf('"', start);
+          if (end == -1) end = svgText.indexOf("'", start);
+          if (end == -1) end = svgText.length;
+          b64 = svgText.substring(start, end);
+        }
+      }
+
+      if (b64 != null && b64.isNotEmpty) {
+        final cleaned = b64.replaceAll(RegExp(r'\s+'), '');
+        return base64Decode(cleaned);
+      }
+    } catch (_) {
+      // ignore and fallback to svg rendering
+    }
+    return null;
+  }
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -1057,10 +1321,25 @@ class _WelcomeIllustration extends StatelessWidget {
         aspectRatio: 0.92,
         child: Padding(
           padding: const EdgeInsets.all(4),
-          child: Image.asset(
-            'assets/main_illustration.png',
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
+          child: FutureBuilder<Uint8List?>(
+            future: _extractEmbeddedImage(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.done &&
+                  snapshot.data != null) {
+                return Image.memory(
+                  snapshot.data!,
+                  fit: BoxFit.contain,
+                  width: double.infinity,
+                  height: double.infinity,
+                );
+              }
+
+              // Fallback to attempt rendering the SVG directly
+              return SvgPicture.asset(
+                'assets/main_illustration.svg',
+                fit: BoxFit.contain,
+              );
+            },
           ),
         ),
       ),
@@ -1148,38 +1427,6 @@ class _SuccessIllustration extends StatelessWidget {
               icon: Icons.event_available_outlined,
               text: 'Мероприятия',
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MiniSceneCard extends StatelessWidget {
-  const _MiniSceneCard({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      width: 102,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLowest.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: colorScheme.primary, size: 30),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-            textAlign: TextAlign.center,
           ),
         ],
       ),
