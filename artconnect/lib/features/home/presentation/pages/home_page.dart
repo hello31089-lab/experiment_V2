@@ -110,15 +110,46 @@ class _HomePageState extends State<HomePage> {
       var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          _showMessage('Без разрешения не получится определить город.');
+          return;
+        }
       }
 
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        _showMessage('Без разрешения не получится определить город.');
+      if (permission == LocationPermission.deniedForever) {
+        _showMessage(
+          'Разрешение на геолокацию заблокировано. Разрешите в настройках.',
+        );
+        // Попробуем открыть настройки приложения, если доступно
+        try {
+          await Geolocator.openAppSettings();
+        } catch (_) {
+          // ignore
+        }
         return;
       }
 
-      final position = await Geolocator.getCurrentPosition();
+      // Попробуем сначала получить последнее известное положение — это быстрее
+      Position? position = await Geolocator.getLastKnownPosition();
+
+      // Если нет — запросим текущее положение с ограничением по времени
+      if (position == null) {
+        try {
+          position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.best,
+            ),
+          ).timeout(const Duration(seconds: 8));
+        } catch (_) {
+          // таймаут или другие ошибки — будем обрабатывать ниже
+        }
+      }
+
+      if (position == null) {
+        _showMessage('Не удалось получить позицию устройства.');
+        return;
+      }
+
       final nearestCity = _findNearestCity(
         cities: cities,
         latitude: position.latitude,
@@ -126,16 +157,14 @@ class _HomePageState extends State<HomePage> {
       );
 
       await widget.apiClient.saveCurrentCity(nearestCity.id);
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       setState(() {
         _selectedCity = nearestCity;
       });
       await _reload();
       _showMessage('Город определён: ${nearestCity.name}');
-    } catch (_) {
+    } catch (e) {
       _showMessage('Не удалось определить город.');
     } finally {
       if (mounted) {

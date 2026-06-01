@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:math' as math;
-import 'dart:convert';
+// 'dart:typed_data' import removed — types are available via flutter services
 
 import '../../../core/layout/adaptive_page.dart';
 import '../../../core/network/api_exception.dart';
@@ -350,21 +349,25 @@ class _AuthWelcomePage extends StatelessWidget {
                 final actions = Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _SecondaryActionButton(
-                      label: 'У меня есть аккаунт',
-                      onPressed: onLogin,
-                      borderColor: const Color(0xFF243B61),
-                      textColor: const Color(0xFF243B61),
-                    ),
-                    const SizedBox(height: 12),
                     _PrimaryActionButton(
-                      label: 'Регистрация',
-                      onPressed: onRegister,
+                      label: 'Войти',
+                      onPressed: onLogin,
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFB41A1A), Color(0xFF8A0E0E)],
+                        colors: [Color(0xFFE54F4F), Color(0xFFB41A1A)],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
+                      trailing: const Icon(
+                        Icons.arrow_forward,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _SecondaryActionButton(
+                      label: 'Регистрация',
+                      onPressed: onRegister,
+                      borderColor: const Color(0xFF243B61),
+                      textColor: const Color(0xFF243B61),
                     ),
                     const SizedBox(height: 12),
                     RichText(
@@ -533,8 +536,12 @@ class _AuthWelcomePage extends StatelessWidget {
                         ),
                       ),
                       Padding(
-                        padding:
-                            const EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 20.0),
+                        padding: const EdgeInsets.fromLTRB(
+                          20.0,
+                          12.0,
+                          20.0,
+                          20.0,
+                        ),
                         child: actions,
                       ),
                     ],
@@ -616,18 +623,6 @@ class _AuthCredentialsPage extends StatelessWidget {
 
                 final formCard = Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: colorScheme.outlineVariant),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x12000000),
-                        blurRadius: 24,
-                        offset: Offset(0, 12),
-                      ),
-                    ],
-                  ),
                   child: Form(
                     key: formKey,
                     child: AutofillGroup(
@@ -774,33 +769,62 @@ class _AuthCredentialsPage extends StatelessWidget {
                               },
                             ),
                           ],
-                          const SizedBox(height: 16),
-                          FilledButton(
-                            onPressed: submitting ? null : onSubmit,
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(52),
-                            ),
-                            child: submitting
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(
-                                    isRegister ? 'Создать аккаунт' : 'Войти',
-                                  ),
-                          ),
                           if (isRegister) ...[
                             const SizedBox(height: 12),
-                            Text(
-                              'Продолжая, вы соглашаетесь с условиями сервиса и политикой конфиденциальности.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                              textAlign: TextAlign.center,
+                            FormField<bool>(
+                              initialValue: false,
+                              validator: (value) {
+                                if (value != true) {
+                                  return 'Вы должны согласиться с условиями';
+                                }
+                                return null;
+                              },
+                              builder: (FormFieldState<bool> state) {
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Checkbox(
+                                          value: state.value ?? false,
+                                          onChanged: state
+                                              .didChange, // Автоматически обновляет внутреннее состояние FormField
+                                          activeColor: const Color(0xFFE31818),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            'Я соглашаюсь с Условиями использования и Политикой конфиденциальности.',
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xFFE31818),
+                                              decoration:
+                                                  TextDecoration.underline,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    if (state
+                                        .hasError) // Если валидация не прошла, выводим ошибку под чекбоксом
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 12,
+                                          top: 4,
+                                        ),
+                                        child: Text(
+                                          state.errorText ?? '',
+                                          style: const TextStyle(
+                                            color: Colors.red,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                );
+                              },
                             ),
+                            const SizedBox(height: 12),
                           ] else ...[
                             Align(
                               alignment: Alignment.centerRight,
@@ -810,6 +834,44 @@ class _AuthCredentialsPage extends StatelessWidget {
                               ),
                             ),
                           ],
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: submitting ? null : onSubmit,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size.fromHeight(52),
+                              backgroundColor: const Color.fromARGB(
+                                240,
+                                205,
+                                0,
+                                16,
+                              ),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: submitting
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 1,
+                                    ),
+                                  )
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        isRegister
+                                            ? 'Зарегистрироваться'
+                                            : 'Войти',
+                                      ),
+                                      const SizedBox(width: 8),
+                                    ],
+                                  ),
+                          ),
+
                           const SizedBox(height: 8),
                           TextButton(
                             onPressed: submitting
@@ -832,24 +894,75 @@ class _AuthCredentialsPage extends StatelessWidget {
                 final content = Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          onPressed: onBack,
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                    // Убираем Row с _StepChip, оставляем только IconButton
+                    IconButton(
+                      onPressed: onBack,
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                    ),
+                    const SizedBox(height: 10), // или подобрать отступ
+                    // Добавляем иконку собора
+                    Center(
+                      child: Image.asset(
+                        'assets/church_icon.png', // Вам нужно добавить этот ассет (из image_0.png)
+                        width: 60,
+                        height: 60, // подберите размер
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Текст "ArtConnect" (серифный, красный)
+                    Center(
+                      child: Text(
+                        'ArtConnect',
+                        style: TextStyle(
+                          fontFamily: 'Georgia', // или другой серифный шрифт
+                          fontSize: 48,
+                          color: const Color(
+                            0xFFE31818,
+                          ), // красный цвет из макета
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.6,
                         ),
-                        const Spacer(),
-                        _StepChip(label: isRegister ? 'Регистрация' : 'Вход'),
-                        const Spacer(flex: 2),
-                        const SizedBox(width: 48),
-                      ],
+                      ),
                     ),
                     const SizedBox(height: 8),
-                    _BrandHeader(
-                      title: 'ArtConnect',
-                      subtitle: isRegister
-                          ? 'Создайте аккаунт и получите персональную ленту.'
-                          : 'Войдите, чтобы продолжить подборки и события.',
+
+                    // Разделитель (полоска с ромбом)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 1,
+                          color: Colors.grey[300],
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 10,
+                          height: 10,
+                          color: const Color(0xFFE31818),
+                          transform: Matrix4.rotationZ(math.pi / 4),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 48,
+                          height: 1,
+                          color: Colors.grey[300],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Подзаголовок (новый текст, серый)
+                    Center(
+                      child: Text(
+                        'Культурные события.\nОсмысленные знакомства.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: Colors.grey[700], // серый цвет
+                          height: 1.35,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                     const SizedBox(height: 18),
                     formCard,
@@ -1003,7 +1116,15 @@ class _AuthSuccessPage extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                     ),
-                    child: const Text('Перейти к мероприятиям'),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const [
+                        Text('Перейти к мероприятиям'),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_forward, size: 18),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -1064,23 +1185,23 @@ class _AuthTextField extends StatelessWidget {
       onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
       validator: validator,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: null, // null, так как лейбл снаружи
         hintText: hintText,
-        prefixIcon: Icon(prefixIcon),
+        prefixIcon: Icon(prefixIcon, color: Colors.grey), // серые иконки
         suffixIcon: suffix,
         filled: true,
-        fillColor: colorScheme.surfaceContainerLow,
+        fillColor: Colors.white, // белый фон поля
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(10), // меньше радиус
+          borderSide: const BorderSide(color: Colors.grey), // серые границы
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: Colors.grey),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: colorScheme.primary, width: 1.4),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: theme.colorScheme.primary, width: 1.2),
         ),
       ),
     );
@@ -1092,11 +1213,13 @@ class _PrimaryActionButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     required this.gradient,
+    this.trailing,
   });
 
   final String label;
   final VoidCallback onPressed;
   final Gradient gradient;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -1115,7 +1238,14 @@ class _PrimaryActionButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
           ),
         ),
-        child: Text(label),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(label),
+            if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+          ],
+        ),
       ),
     );
   }
@@ -1203,64 +1333,7 @@ class _MiniInfoCard extends StatelessWidget {
   }
 }
 
-class _StepChip extends StatelessWidget {
-  const _StepChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: colorScheme.onPrimaryContainer,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-}
-
-class _BrandHeader extends StatelessWidget {
-  const _BrandHeader({required this.title, required this.subtitle});
-
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Column(
-      children: [
-        Text(
-          title,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w900,
-            letterSpacing: -0.2,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          subtitle,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-            height: 1.35,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
-  }
-}
+// _StepChip and _BrandHeader removed — duplicates/ununsed in this file
 
 class _WelcomeIllustration extends StatelessWidget {
   const _WelcomeIllustration({required this.colorScheme});
@@ -1269,38 +1342,14 @@ class _WelcomeIllustration extends StatelessWidget {
 
   Future<Uint8List?> _extractEmbeddedImage() async {
     try {
-      final svgText = await rootBundle.loadString('assets/main_illustration.svg');
-      const pngPattern = 'data:image/png;base64,';
-      const jpegPattern = 'data:image/jpeg;base64,';
-
-      int idx = svgText.indexOf(pngPattern);
-      String? b64;
-      if (idx != -1) {
-        final start = idx + pngPattern.length;
-        int end = svgText.indexOf('"', start);
-        if (end == -1) end = svgText.indexOf("'", start);
-        if (end == -1) end = svgText.length;
-        b64 = svgText.substring(start, end);
-      } else {
-        idx = svgText.indexOf(jpegPattern);
-        if (idx != -1) {
-          final start = idx + jpegPattern.length;
-          int end = svgText.indexOf('"', start);
-          if (end == -1) end = svgText.indexOf("'", start);
-          if (end == -1) end = svgText.length;
-          b64 = svgText.substring(start, end);
-        }
-      }
-
-      if (b64 != null && b64.isNotEmpty) {
-        final cleaned = b64.replaceAll(RegExp(r'\s+'), '');
-        return base64Decode(cleaned);
-      }
+      final data = await rootBundle.load('assets/main_illustration.png');
+      return data.buffer.asUint8List();
     } catch (_) {
-      // ignore and fallback to svg rendering
+      // ignore and fallback to asset rendering
     }
     return null;
   }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -1335,8 +1384,8 @@ class _WelcomeIllustration extends StatelessWidget {
               }
 
               // Fallback to attempt rendering the SVG directly
-              return SvgPicture.asset(
-                'assets/main_illustration.svg',
+              return Image.asset(
+                'assets/main_illustration.png',
                 fit: BoxFit.contain,
               );
             },
@@ -1381,7 +1430,7 @@ class _SuccessIllustration extends StatelessWidget {
             left: 18,
             top: 18,
             child: _AssetSvg(
-              assetPath: 'assets/tree.svg',
+              assetPath: 'assets/tree.png',
               width: 100,
               height: 100,
             ),
@@ -1390,7 +1439,7 @@ class _SuccessIllustration extends StatelessWidget {
             right: 16,
             top: 14,
             child: _AssetSvg(
-              assetPath: 'assets/balalaika.svg',
+              assetPath: 'assets/balalaika.png',
               width: 82,
               height: 82,
             ),
@@ -1407,8 +1456,8 @@ class _SuccessIllustration extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(18),
-                  child: SvgPicture.asset(
-                    'assets/main_people.svg',
+                  child: Image.asset(
+                    'assets/main_people.png',
                     fit: BoxFit.contain,
                   ),
                 ),
@@ -1488,7 +1537,7 @@ class _AssetSvg extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset(
+    return Image.asset(
       assetPath,
       width: width,
       height: height,
